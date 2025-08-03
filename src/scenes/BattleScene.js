@@ -67,7 +67,7 @@ export class BattleScene extends Scene {
         }
         
         // Update UI
-        this.uiManager.handleInput(this.engine.input);
+        this.uiManager.handleInput(this.engine);
         this.uiManager.update(deltaTime);
         
         // Update battle messages
