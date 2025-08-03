@@ -210,7 +210,7 @@ export class MessageWindow extends UIWindow {
         }
         this.currentMessage = 0;
         this.charIndex = 0;
-        this.lastCharTime = 0;
+        this.lastCharTime = Date.now() - this.textSpeed; // Ensure immediate start
         this.waitingForInput = false;
         this.visible = true;
         // Speed up text display for battle messages
@@ -251,6 +251,7 @@ export class MessageWindow extends UIWindow {
             if (this.charIndex < this.messages[this.currentMessage].length) {
                 this.charIndex++;
                 this.lastCharTime = currentTime;
+                console.log('MessageWindow charIndex updated:', this.charIndex, '/', this.messages[this.currentMessage].length);
             } else {
                 this.waitingForInput = true;
             }
