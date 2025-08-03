@@ -266,6 +266,8 @@ export class BattleSystem {
         // Can't escape from boss battles
         if (this.enemies.some(e => e.aiType === 'boss')) {
             this.addLog('逃げられない！');
+            // Still need to progress turn
+            this.nextTurn();
             return;
         }
         
@@ -274,6 +276,8 @@ export class BattleSystem {
             this.addLog('うまく逃げ切れた！');
         } else {
             this.addLog('逃げられなかった！');
+            // Failed escape uses turn
+            this.nextTurn();
         }
     }
     

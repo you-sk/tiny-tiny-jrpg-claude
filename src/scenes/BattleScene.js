@@ -27,11 +27,15 @@ export class BattleScene extends Scene {
         this.uiManager.addWindow(this.messageWindow);
         
         this.animationTime = 0;
+        this.commandWindow = null;
+        this.targetWindow = null;
         
         // Initialize battle if pending
         if (this.pendingBattle) {
             this.startBattle(this.pendingBattle.party, this.pendingBattle.enemies);
             this.pendingBattle = null;
+            // Show initial battle messages
+            this.updateMessages();
         }
     }
     

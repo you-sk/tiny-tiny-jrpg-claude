@@ -204,13 +204,15 @@ export class MessageWindow extends UIWindow {
         if (typeof message === 'string') {
             this.messages = [message];
         } else {
-            this.messages = message;
+            this.messages = Array.isArray(message) ? message : [message];
         }
         this.currentMessage = 0;
         this.charIndex = 0;
         this.lastCharTime = 0;
         this.waitingForInput = false;
         this.visible = true;
+        // Speed up text display for battle messages
+        this.textSpeed = 10;
     }
     
     handleInput(engine) {
@@ -266,29 +268,23 @@ export class MessageWindow extends UIWindow {
         const message = this.messages[this.currentMessage];
         const displayText = message.substring(0, this.charIndex);
         
-        // Word wrap
-        const words = displayText.split(' ');
+        // Japanese text wrapping - wrap by character not by word
         const lines = [];
         let currentLine = '';
         const maxWidth = this.width - this.padding * 2;
         
-        words.forEach(word => {
-            const testLine = currentLine + (currentLine ? ' ' : '') + word;
+        for (let i = 0; i < displayText.length; i++) {
+            const char = displayText[i];
+            const testLine = currentLine + char;
             const metrics = ctx.measureText(testLine);
             
-            if (metrics.width > maxWidth) {
-                if (currentLine) {
-                    lines.push(currentLine);
-                    currentLine = word;
-                } else {
-                    // Word is too long, force break
-                    lines.push(word);
-                    currentLine = '';
-                }
+            if (metrics.width > maxWidth && currentLine) {
+                lines.push(currentLine);
+                currentLine = char;
             } else {
                 currentLine = testLine;
             }
-        });
+        }
         
         if (currentLine) {
             lines.push(currentLine);
