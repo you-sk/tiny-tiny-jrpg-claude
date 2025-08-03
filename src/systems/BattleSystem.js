@@ -127,8 +127,8 @@ export class BattleSystem {
                 break;
         }
         
-        // Check for battle end
-        if (this.checkBattleEnd()) {
+        // Check for battle end or escape
+        if (this.checkBattleEnd() || this.state === 'ESCAPE') {
             return;
         }
         
