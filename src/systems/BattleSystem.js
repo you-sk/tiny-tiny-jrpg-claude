@@ -166,6 +166,11 @@ export class BattleSystem {
     }
     
     executeSkill(actor, skill, targets) {
+        // Ensure targets is an array
+        if (!Array.isArray(targets)) {
+            targets = targets ? [targets] : [];
+        }
+        
         // Check MP cost
         if (skill.mpCost > 0 && actor.currentMp < skill.mpCost) {
             this.addLog(`${actor.name}はMPが足りない！`);

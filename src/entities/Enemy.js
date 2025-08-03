@@ -132,7 +132,9 @@ export class Enemy {
         if (this.skills.length > 0 && Math.random() < 0.2) {
             const skill = this.skills[Math.floor(Math.random() * this.skills.length)];
             const target = this.selectTarget(aliveParty, skill.targetingAI);
-            return { type: 'skill', skill, target };
+            // Ensure target is an array for multi-target skills
+            const targets = skill.targetAll ? aliveParty : [target];
+            return { type: 'skill', skill, target: targets };
         }
         
         // Target lowest HP enemy
