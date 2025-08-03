@@ -32,7 +32,18 @@ export class BattleScene extends Scene {
     update(deltaTime) {
         this.animationTime += deltaTime;
         
-        if (!this.battleSystem) return;
+        if (!this.battleSystem) {
+            console.error('No battle system initialized');
+            return;
+        }
+        
+        // Debug: Check current state
+        if (this.engine.isKeyPressed('Enter')) {
+            console.log('Enter pressed in BattleScene');
+            console.log('Battle state:', this.battleSystem.state);
+            console.log('Is player turn:', this.battleSystem.isPlayerTurn());
+            console.log('Command window:', this.commandWindow);
+        }
         
         // Handle battle flow
         switch(this.battleSystem.state) {
@@ -42,9 +53,9 @@ export class BattleScene extends Scene {
                 break;
                 
             case 'PLAYER_TURN':
-                if (this.battleSystem.isPlayerTurn()) {
-                    this.handlePlayerTurn();
-                } else {
+                // Player input is handled through UIManager
+                // If it's not player's turn, switch to enemy turn
+                if (!this.battleSystem.isPlayerTurn()) {
                     this.battleSystem.state = 'ENEMY_TURN';
                 }
                 break;
@@ -89,9 +100,11 @@ export class BattleScene extends Scene {
     }
     
     showCommandMenu() {
+        console.log('Showing command menu');
         const commands = ['こうげき', 'まほう', 'アイテム', 'ぼうぎょ', 'にげる'];
         
         this.commandWindow = new MenuWindow(420, 50, 180, 150, commands, (index) => {
+            console.log('Command selected:', index);
             switch(index) {
                 case 0: // Attack
                     this.selectTarget('attack');
@@ -121,6 +134,8 @@ export class BattleScene extends Scene {
         
         this.uiManager.addWindow(this.commandWindow);
         this.uiManager.setActiveWindow(this.commandWindow);
+        console.log('Command window added and set as active');
+        console.log('Active window:', this.uiManager.activeWindow);
     }
     
     showMagicMenu() {
@@ -286,6 +301,13 @@ export class BattleScene extends Scene {
         
         // Render UI
         this.uiManager.render();
+        
+        // Debug: Draw indicator if command window exists
+        if (this.commandWindow) {
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '12px monospace';
+            ctx.fillText('Command Window Active', 10, 460);
+        }
     }
     
     renderEnemies(ctx) {
