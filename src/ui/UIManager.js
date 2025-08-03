@@ -251,7 +251,7 @@ export class MessageWindow extends UIWindow {
             if (this.charIndex < this.messages[this.currentMessage].length) {
                 this.charIndex++;
                 this.lastCharTime = currentTime;
-                console.log('MessageWindow charIndex updated:', this.charIndex, '/', this.messages[this.currentMessage].length);
+                // Remove per-frame logging
             } else {
                 this.waitingForInput = true;
             }
@@ -308,9 +308,31 @@ export class MessageWindow extends UIWindow {
         const lineHeight = 20;
         const startY = this.y + this.padding + 20;
         
+        // DEBUG: Show line info
+        ctx.fillStyle = '#00ff00';
+        ctx.fillText(`Lines: ${lines.length}, Text: "${displayText}"`, this.x + 100, this.y - 10);
+        
+        // Save context state
+        ctx.save();
+        
+        // Draw message text with white color
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        
         lines.forEach((line, index) => {
-            ctx.fillText(line, this.x + this.padding, startY + index * lineHeight);
+            const textY = startY + index * lineHeight;
+            ctx.fillText(line, this.x + this.padding, textY);
+            
+            // DEBUG: Draw background for text area
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x + this.padding, textY, 200, lineHeight);
         });
+        
+        // Restore context state
+        ctx.restore();
         
         // Draw continue indicator
         if (this.waitingForInput) {
