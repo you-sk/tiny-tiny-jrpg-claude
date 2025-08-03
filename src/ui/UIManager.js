@@ -45,7 +45,9 @@ export class UIManager {
     }
     
     render() {
-        this.windows.forEach(window => {
+        console.log('UIManager render, windows count:', this.windows.length);
+        this.windows.forEach((window, index) => {
+            console.log(`Rendering window ${index}, visible: ${window.visible}`);
             window.render(this.ctx);
         });
     }
@@ -256,7 +258,11 @@ export class MessageWindow extends UIWindow {
     }
     
     render(ctx) {
-        if (!this.visible || this.currentMessage >= this.messages.length) return;
+        console.log('MessageWindow render called, visible:', this.visible, 'messages:', this.messages);
+        if (!this.visible || this.currentMessage >= this.messages.length) {
+            console.log('MessageWindow not rendering - visible:', this.visible, 'currentMessage:', this.currentMessage, 'messages.length:', this.messages.length);
+            return;
+        }
         
         super.render(ctx);
         
@@ -267,6 +273,7 @@ export class MessageWindow extends UIWindow {
         
         const message = this.messages[this.currentMessage];
         const displayText = message.substring(0, this.charIndex);
+        console.log('Drawing message:', displayText);
         
         // Japanese text wrapping - wrap by character not by word
         const lines = [];
