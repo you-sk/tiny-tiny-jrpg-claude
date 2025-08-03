@@ -48,7 +48,8 @@ export class BattleScene extends Scene {
         // Handle battle flow
         switch(this.battleSystem.state) {
             case 'START':
-                this.battleSystem.state = 'PLAYER_TURN';
+                console.log('Battle START state');
+                // Initialize battle and check first turn
                 this.checkTurn();
                 break;
                 
@@ -61,7 +62,15 @@ export class BattleScene extends Scene {
                 break;
                 
             case 'ENEMY_TURN':
-                // Enemy turns are handled automatically by BattleSystem
+                // Process enemy turn
+                const currentActor = this.battleSystem.getCurrentActor();
+                if (currentActor && this.battleSystem.enemies.includes(currentActor)) {
+                    // Enemy turn - let BattleSystem handle it
+                    this.battleSystem.nextTurn();
+                } else {
+                    // Something went wrong, move to next turn
+                    this.battleSystem.nextTurn();
+                }
                 break;
                 
             case 'VICTORY':
@@ -86,12 +95,23 @@ export class BattleScene extends Scene {
     }
     
     checkTurn() {
+        console.log('checkTurn called');
         const actor = this.battleSystem.getCurrentActor();
-        if (!actor.isAlive()) {
+        console.log('Current actor:', actor);
+        console.log('Is player turn:', this.battleSystem.isPlayerTurn());
+        
+        if (!actor || !actor.isAlive()) {
+            console.log('Actor is dead or null, moving to next turn');
             this.battleSystem.nextTurn();
             this.checkTurn();
         } else if (this.battleSystem.isPlayerTurn()) {
+            console.log('Player turn detected, showing command menu');
+            this.battleSystem.state = 'PLAYER_TURN';
             this.showCommandMenu();
+        } else {
+            console.log('Enemy turn detected');
+            // If it's enemy turn, change state
+            this.battleSystem.state = 'ENEMY_TURN';
         }
     }
     

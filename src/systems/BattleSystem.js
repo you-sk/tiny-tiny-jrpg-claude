@@ -23,6 +23,14 @@ export class BattleSystem {
             return speedB - speedA;
         });
         
+        console.log('Battle initialized');
+        console.log('Turn order:', this.turnOrder.map(actor => ({
+            name: actor.name,
+            speed: actor.getSpeed ? actor.getSpeed() : actor.speed,
+            isPlayer: this.party.includes(actor)
+        })));
+        console.log('First actor:', this.getCurrentActor());
+        
         this.addLog('戦闘開始！');
         this.enemies.forEach(enemy => {
             this.addLog(`${enemy.name}が現れた！`);
