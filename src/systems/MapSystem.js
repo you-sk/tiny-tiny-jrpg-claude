@@ -156,13 +156,33 @@ export class GameMap {
     
     initializeTiles(data) {
         // If using string-based map data (legacy)
-        if (data.data && typeof data.data[0] === 'string') {
+        if (data.data && Array.isArray(data.data) && data.data.length > 0 && typeof data.data[0] === 'string') {
+            this.layers[0] = [];
+            for (let y = 0; y < this.height; y++) {
+                this.layers[0][y] = [];
+                if (y < data.data.length) {
+                    for (let x = 0; x < this.width; x++) {
+                        if (x < data.data[y].length) {
+                            const char = data.data[y][x];
+                            this.layers[0][y][x] = this.charToTile(char);
+                        } else {
+                            this.layers[0][y][x] = { type: 'floor', solid: false };
+                        }
+                    }
+                } else {
+                    // Fill with default tiles if data is shorter than map height
+                    for (let x = 0; x < this.width; x++) {
+                        this.layers[0][y][x] = { type: 'floor', solid: false };
+                    }
+                }
+            }
+        } else {
+            // Initialize with empty layers if no data
             this.layers[0] = [];
             for (let y = 0; y < this.height; y++) {
                 this.layers[0][y] = [];
                 for (let x = 0; x < this.width; x++) {
-                    const char = data.data[y][x];
-                    this.layers[0][y][x] = this.charToTile(char);
+                    this.layers[0][y][x] = { type: 'floor', solid: false };
                 }
             }
         }
