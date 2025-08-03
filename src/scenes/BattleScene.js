@@ -73,11 +73,14 @@ export class BattleScene extends Scene {
             case 'ENEMY_TURN':
                 // Process enemy turn
                 const currentActor = this.battleSystem.getCurrentActor();
+                console.log('ENEMY_TURN state, current actor:', currentActor?.name);
                 if (currentActor && this.battleSystem.enemies.includes(currentActor)) {
                     // Enemy turn - let BattleSystem handle it
+                    console.log('Executing enemy turn');
                     this.battleSystem.executeEnemyTurn(currentActor);
                     // After enemy turn, check next turn
                     setTimeout(() => {
+                        console.log('After enemy turn, advancing turn');
                         this.battleSystem.nextTurn();
                         this.checkTurn();
                     }, 1000);
@@ -85,6 +88,7 @@ export class BattleScene extends Scene {
                     this.battleSystem.state = 'WAITING';
                 } else {
                     // Something went wrong, move to next turn
+                    console.log('Enemy turn error, moving to next turn');
                     this.battleSystem.nextTurn();
                     this.checkTurn();
                 }
@@ -100,6 +104,10 @@ export class BattleScene extends Scene {
                 
             case 'ESCAPE':
                 this.handleEscape();
+                break;
+                
+            case 'WAITING':
+                // Do nothing while waiting for animations
                 break;
         }
         
@@ -315,10 +323,12 @@ export class BattleScene extends Scene {
         }
         
         // Execute action
+        console.log('Player executing action:', action.type);
         this.battleSystem.executeAction(actor, action, action.target);
         
         // After executing, check the turn
         setTimeout(() => {
+            console.log('After player action, checking turn');
             this.checkTurn();
         }, 1500);
     }
