@@ -315,10 +315,15 @@ export class BattleScene extends Scene {
     }
     
     updateMessages() {
-        // Show recent battle messages
+        // Only update if battle log has changed
         const recentMessages = this.battleSystem.battleLog.slice(-3);
-        if (recentMessages.length > 0) {
+        const messagesChanged = !this.lastMessages || 
+            this.lastMessages.length !== recentMessages.length ||
+            this.lastMessages.some((msg, i) => msg !== recentMessages[i]);
+            
+        if (messagesChanged && recentMessages.length > 0) {
             this.messageWindow.showMessage(recentMessages);
+            this.lastMessages = [...recentMessages];
             
             // One-time debug log
             if (!this.messageDebugLogged) {

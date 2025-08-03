@@ -215,7 +215,12 @@ export class MessageWindow extends UIWindow {
         this.visible = true;
         // Speed up text display for battle messages
         this.textSpeed = 10;
+        
+        // Reset update flag
+        this.updateLogged = false;
+        
         console.log('showMessage called, messages:', this.messages, 'visible:', this.visible);
+        console.log('First message:', this.messages[0], 'length:', this.messages[0] ? this.messages[0].length : 0);
     }
     
     handleInput(engine) {
