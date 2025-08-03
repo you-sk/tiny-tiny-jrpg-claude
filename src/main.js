@@ -187,7 +187,8 @@ class Game {
         }).filter(enemy => enemy !== null);
         
         if (enemies.length > 0) {
-            this.engine.scenes.get('battle').startBattle(this.party, enemies);
+            const battleScene = this.engine.scenes.get('battle');
+            battleScene.pendingBattle = { party: this.party, enemies };
             this.engine.changeScene('battle');
         }
     }

@@ -23,6 +23,10 @@ export class BattleSystem {
             return speedB - speedA;
         });
         
+        console.log('Battle initialized');
+        console.log('Turn order:', this.turnOrder.map(a => a.name));
+        console.log('Current turn:', this.currentTurn);
+        console.log('First actor:', this.getCurrentActor() ? this.getCurrentActor().name : 'null');
         
         this.addLog('戦闘開始！');
         this.enemies.forEach(enemy => {

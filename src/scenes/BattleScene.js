@@ -27,6 +27,12 @@ export class BattleScene extends Scene {
         this.uiManager.addWindow(this.messageWindow);
         
         this.animationTime = 0;
+        
+        // Initialize battle if pending
+        if (this.pendingBattle) {
+            this.startBattle(this.pendingBattle.party, this.pendingBattle.enemies);
+            this.pendingBattle = null;
+        }
     }
     
     update(deltaTime) {
@@ -37,12 +43,13 @@ export class BattleScene extends Scene {
             return;
         }
         
+        console.log('BattleScene update - state:', this.battleSystem.state);
+        
         
         // Handle battle flow
         switch(this.battleSystem.state) {
             case 'START':
                 // Initialize battle and check first turn
-                this.battleSystem.state = 'CHECKING_TURN';
                 this.checkTurn();
                 break;
                 
@@ -88,15 +95,20 @@ export class BattleScene extends Scene {
     }
     
     checkTurn() {
+        console.log('checkTurn called');
         const actor = this.battleSystem.getCurrentActor();
+        console.log('Current actor:', actor ? actor.name : 'null');
         
         if (!actor || !actor.isAlive()) {
+            console.log('Actor is null or dead, moving to next turn');
             this.battleSystem.nextTurn();
             this.checkTurn();
         } else if (this.battleSystem.isPlayerTurn()) {
+            console.log('Player turn - showing command menu');
             this.battleSystem.state = 'PLAYER_TURN';
             this.showCommandMenu();
         } else {
+            console.log('Enemy turn');
             // If it's enemy turn, change state
             this.battleSystem.state = 'ENEMY_TURN';
         }
