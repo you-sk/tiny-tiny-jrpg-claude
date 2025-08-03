@@ -54,6 +54,8 @@ export class Character {
                 this.baseStats.strength += 5;
                 this.baseStats.vitality += 3;
                 this.skills.set('powerStrike', { name: '強撃', mpCost: 0, damage: 1.5 });
+                // Give warrior a basic spell for testing
+                this.learnedSpells.add('fire');
                 break;
             case 'mage':
                 this.baseStats.intelligence += 8;

@@ -37,13 +37,6 @@ export class BattleScene extends Scene {
             return;
         }
         
-        // Debug: Check current state
-        if (this.engine.isKeyPressed('Enter')) {
-            console.log('Enter pressed in BattleScene');
-            console.log('Battle state:', this.battleSystem.state);
-            console.log('Is player turn:', this.battleSystem.isPlayerTurn());
-            console.log('Command window:', this.commandWindow);
-        }
         
         // Handle battle flow
         switch(this.battleSystem.state) {
@@ -95,21 +88,15 @@ export class BattleScene extends Scene {
     }
     
     checkTurn() {
-        console.log('checkTurn called');
         const actor = this.battleSystem.getCurrentActor();
-        console.log('Current actor:', actor);
-        console.log('Is player turn:', this.battleSystem.isPlayerTurn());
         
         if (!actor || !actor.isAlive()) {
-            console.log('Actor is dead or null, moving to next turn');
             this.battleSystem.nextTurn();
             this.checkTurn();
         } else if (this.battleSystem.isPlayerTurn()) {
-            console.log('Player turn detected, showing command menu');
             this.battleSystem.state = 'PLAYER_TURN';
             this.showCommandMenu();
         } else {
-            console.log('Enemy turn detected');
             // If it's enemy turn, change state
             this.battleSystem.state = 'ENEMY_TURN';
         }
@@ -120,11 +107,9 @@ export class BattleScene extends Scene {
     }
     
     showCommandMenu() {
-        console.log('Showing command menu');
         const commands = ['こうげき', 'まほう', 'アイテム', 'ぼうぎょ', 'にげる'];
         
         this.commandWindow = new MenuWindow(420, 50, 180, 150, commands, (index) => {
-            console.log('Command selected:', index);
             switch(index) {
                 case 0: // Attack
                     this.selectTarget('attack');
@@ -154,8 +139,6 @@ export class BattleScene extends Scene {
         
         this.uiManager.addWindow(this.commandWindow);
         this.uiManager.setActiveWindow(this.commandWindow);
-        console.log('Command window added and set as active');
-        console.log('Active window:', this.uiManager.activeWindow);
     }
     
     showMagicMenu() {
@@ -223,6 +206,18 @@ export class BattleScene extends Scene {
     
     selectTarget(actionType, actionData = {}) {
         const action = { type: actionType, ...actionData };
+        
+        // For attack action, we need to specify targetType
+        if (actionType === 'attack') {
+            action.targetType = 'enemy';
+        } else if (actionType === 'spell' && actionData.spell) {
+            // Get spell targetType from spell data
+            const spell = Spell.getSpell(actionData.spell);
+            if (spell) {
+                action.targetType = spell.targetType;
+            }
+        }
+        
         const validTargets = this.battleSystem.getValidTargets(action, this.battleSystem.getCurrentActor());
         
         if (validTargets.length === 0) {
@@ -230,9 +225,11 @@ export class BattleScene extends Scene {
             return;
         }
         
-        // Clear current windows
-        this.uiManager.clear();
-        this.uiManager.addWindow(this.messageWindow);
+        // Clear command window
+        if (this.commandWindow) {
+            this.uiManager.removeWindow(this.commandWindow);
+            this.commandWindow = null;
+        }
         
         // Auto-target for single target
         if (validTargets.length === 1) {
@@ -259,12 +256,23 @@ export class BattleScene extends Scene {
     executeAction(action) {
         const actor = this.battleSystem.getCurrentActor();
         
-        // Clear UI
-        this.uiManager.clear();
-        this.uiManager.addWindow(this.messageWindow);
+        // Clear command and target windows
+        if (this.commandWindow) {
+            this.uiManager.removeWindow(this.commandWindow);
+            this.commandWindow = null;
+        }
+        if (this.targetWindow) {
+            this.uiManager.removeWindow(this.targetWindow);
+            this.targetWindow = null;
+        }
         
         // Execute action
         this.battleSystem.executeAction(actor, action, action.target);
+        
+        // After executing, check the turn
+        setTimeout(() => {
+            this.checkTurn();
+        }, 1500);
     }
     
     updateMessages() {
@@ -322,12 +330,6 @@ export class BattleScene extends Scene {
         // Render UI
         this.uiManager.render();
         
-        // Debug: Draw indicator if command window exists
-        if (this.commandWindow) {
-            ctx.fillStyle = '#00ff00';
-            ctx.font = '12px monospace';
-            ctx.fillText('Command Window Active', 10, 460);
-        }
     }
     
     renderEnemies(ctx) {

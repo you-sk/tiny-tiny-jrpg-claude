@@ -23,13 +23,6 @@ export class BattleSystem {
             return speedB - speedA;
         });
         
-        console.log('Battle initialized');
-        console.log('Turn order:', this.turnOrder.map(actor => ({
-            name: actor.name,
-            speed: actor.getSpeed ? actor.getSpeed() : actor.speed,
-            isPlayer: this.party.includes(actor)
-        })));
-        console.log('First actor:', this.getCurrentActor());
         
         this.addLog('戦闘開始！');
         this.enemies.forEach(enemy => {
@@ -56,40 +49,54 @@ export class BattleSystem {
     getValidTargets(action, actor) {
         const isPlayer = this.party.includes(actor);
         
-        switch(action.targetType) {
+        // Default targetType for attack if not specified
+        const targetType = action.targetType || (action.type === 'attack' ? 'enemy' : 'self');
+        
+        let targets = [];
+        switch(targetType) {
             case 'enemy':
-                return isPlayer ? 
+                targets = isPlayer ? 
                     this.enemies.filter(e => e.isAlive()) : 
                     this.party.filter(p => p.isAlive());
+                break;
                     
             case 'ally':
-                return isPlayer ? 
+                targets = isPlayer ? 
                     this.party.filter(p => p.isAlive()) : 
                     this.enemies.filter(e => e.isAlive());
+                break;
                     
             case 'all-enemies':
-                return isPlayer ? this.enemies : this.party;
+                targets = isPlayer ? this.enemies : this.party;
+                break;
                 
             case 'all-allies':
-                return isPlayer ? this.party : this.enemies;
+                targets = isPlayer ? this.party : this.enemies;
+                break;
                 
             case 'self':
-                return [actor];
+                targets = [actor];
+                break;
                 
             case 'any':
-                return [...this.party, ...this.enemies].filter(t => t.isAlive());
+                targets = [...this.party, ...this.enemies].filter(t => t.isAlive());
+                break;
                 
             case 'dead-ally':
-                return isPlayer ? 
+                targets = isPlayer ? 
                     this.party.filter(p => !p.isAlive()) : 
                     this.enemies.filter(e => !e.isAlive());
+                break;
                     
             default:
-                return [];
+                targets = [];
         }
+        
+        return targets;
     }
     
     executeAction(actor, action, targets) {
+        
         if (!Array.isArray(targets)) {
             targets = [targets];
         }
@@ -338,10 +345,14 @@ export class BattleSystem {
         
         // Handle AI turns
         const nextActor = this.getCurrentActor();
+        
         if (!nextActor.isAlive()) {
             this.nextTurn();
         } else if (this.enemies.includes(nextActor)) {
+            this.state = 'ENEMY_TURN';
             this.executeEnemyTurn(nextActor);
+        } else {
+            this.state = 'PLAYER_TURN';
         }
     }
     
