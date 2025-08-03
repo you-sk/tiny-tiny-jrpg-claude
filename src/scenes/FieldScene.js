@@ -115,7 +115,6 @@ export class FieldScene extends Scene {
         
         const player = this.game.party[0];
         if (!player) {
-            console.error('No player character found');
             return;
         }
         

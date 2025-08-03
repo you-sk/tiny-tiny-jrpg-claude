@@ -16,15 +16,7 @@ export class Character {
             luck: data.luck || 10
         };
         
-        // Current stats
-        this.currentHp = this.getMaxHp();
-        this.currentMp = this.getMaxMp();
-        
-        // Experience
-        this.exp = data.exp || 0;
-        this.gold = data.gold || 0;
-        
-        // Equipment slots
+        // Equipment slots (must be initialized before calling getMaxHp/getMaxMp)
         this.equipment = {
             weapon: null,
             armor: null,
@@ -32,6 +24,14 @@ export class Character {
             helmet: null,
             accessory: null
         };
+        
+        // Current stats (initialized after equipment)
+        this.currentHp = this.getMaxHp();
+        this.currentMp = this.getMaxMp();
+        
+        // Experience
+        this.exp = data.exp || 0;
+        this.gold = data.gold || 0;
         
         // Skills
         this.skills = new Map();
@@ -123,11 +123,13 @@ export class Character {
     
     getEquipmentBonus(stat) {
         let bonus = 0;
-        Object.values(this.equipment).forEach(item => {
-            if (item && item.bonuses && item.bonuses[stat]) {
-                bonus += item.bonuses[stat];
-            }
-        });
+        if (this.equipment) {
+            Object.values(this.equipment).forEach(item => {
+                if (item && item.bonuses && item.bonuses[stat]) {
+                    bonus += item.bonuses[stat];
+                }
+            });
+        }
         return bonus;
     }
     

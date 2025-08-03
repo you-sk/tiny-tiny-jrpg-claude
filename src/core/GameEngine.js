@@ -1,7 +1,5 @@
 export class GameEngine {
     constructor(canvas) {
-        console.log('GameEngine constructor called', canvas);
-        
         if (!canvas) {
             throw new Error('Canvas element not provided to GameEngine');
         }
@@ -28,9 +26,7 @@ export class GameEngine {
             mouseButtons: new Set()
         };
         
-        console.log('Setting up input handlers...');
         this.setupInputHandlers();
-        console.log('GameEngine constructor completed');
     }
     
     setupInputHandlers() {
