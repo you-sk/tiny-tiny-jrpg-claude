@@ -41,8 +41,8 @@ export class BattleScene extends Scene {
         // Handle battle flow
         switch(this.battleSystem.state) {
             case 'START':
-                console.log('Battle START state');
                 // Initialize battle and check first turn
+                this.battleSystem.state = 'CHECKING_TURN';
                 this.checkTurn();
                 break;
                 
