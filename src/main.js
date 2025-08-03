@@ -15,7 +15,16 @@ import { Enemy } from './entities/Enemy.js';
 
 class Game {
     constructor() {
+        console.log('Game constructor called');
+        
         this.canvas = document.getElementById('gameCanvas');
+        console.log('Canvas element:', this.canvas);
+        
+        if (!this.canvas) {
+            throw new Error('Canvas element with id "gameCanvas" not found');
+        }
+        
+        console.log('Creating GameEngine...');
         this.engine = new GameEngine(this.canvas);
         
         // Game data
@@ -24,31 +33,46 @@ class Game {
         this.gameFlags = new Map();
         this.playtime = 0;
         
+        console.log('Creating databases...');
         // Databases
         this.itemDatabase = new ItemDatabase();
         this.enemyDatabase = new EnemyDatabase();
         this.mapLoader = new MapLoader();
         
+        console.log('Creating systems...');
         // Systems
         this.saveSystem = new SaveSystem();
         this.audioManager = new AudioManager();
         
+        console.log('Calling initialize...');
         this.initialize();
     }
     
     initialize() {
-        // Initialize scenes
-        this.engine.addScene('title', new TitleScene(this));
-        this.engine.addScene('field', new FieldScene(this));
-        this.engine.addScene('battle', new BattleScene(this));
-        this.engine.addScene('menu', new MenuScene(this));
-        this.engine.addScene('gameover', new GameOverScene(this));
+        console.log('Game.initialize() called');
         
-        // Start with title scene
-        this.engine.changeScene('title');
-        
-        // Start game loop
-        this.engine.run();
+        try {
+            // Initialize scenes
+            console.log('Creating scenes...');
+            this.engine.addScene('title', new TitleScene(this));
+            this.engine.addScene('field', new FieldScene(this));
+            this.engine.addScene('battle', new BattleScene(this));
+            this.engine.addScene('menu', new MenuScene(this));
+            this.engine.addScene('gameover', new GameOverScene(this));
+            console.log('Scenes created successfully');
+            
+            // Start with title scene
+            console.log('Changing to title scene...');
+            this.engine.changeScene('title');
+            
+            // Start game loop
+            console.log('Starting game loop...');
+            this.engine.run();
+            console.log('Game loop started');
+        } catch (error) {
+            console.error('Error in Game.initialize():', error);
+            console.error('Stack:', error.stack);
+        }
     }
     
     newGame() {
@@ -198,6 +222,27 @@ class Game {
 }
 
 // Initialize game when DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
-    window.game = new Game();
-});
+console.log('main.js loaded, waiting for DOMContentLoaded...');
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('DOMContentLoaded event fired');
+        try {
+            window.game = new Game();
+            console.log('Game instance created');
+        } catch (error) {
+            console.error('Error creating Game instance:', error);
+            console.error('Stack:', error.stack);
+        }
+    });
+} else {
+    // DOM is already loaded
+    console.log('DOM already loaded, creating game immediately');
+    try {
+        window.game = new Game();
+        console.log('Game instance created');
+    } catch (error) {
+        console.error('Error creating Game instance:', error);
+        console.error('Stack:', error.stack);
+    }
+}

@@ -46,6 +46,8 @@ export class TitleScene extends Scene {
     }
     
     render(ctx) {
+        console.log('TitleScene.render called');
+        
         // Background
         ctx.fillStyle = '#000033';
         ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);

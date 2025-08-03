@@ -1,7 +1,18 @@
 export class GameEngine {
     constructor(canvas) {
+        console.log('GameEngine constructor called', canvas);
+        
+        if (!canvas) {
+            throw new Error('Canvas element not provided to GameEngine');
+        }
+        
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
+        
+        if (!this.ctx) {
+            throw new Error('Could not get 2D context from canvas');
+        }
+        
         this.ctx.imageSmoothingEnabled = false;
         
         this.scenes = new Map();
@@ -17,7 +28,9 @@ export class GameEngine {
             mouseButtons: new Set()
         };
         
+        console.log('Setting up input handlers...');
         this.setupInputHandlers();
+        console.log('GameEngine constructor completed');
     }
     
     setupInputHandlers() {
