@@ -315,6 +315,7 @@ export class MenuWindow extends UIWindow {
         super(x, y, width, height);
         this.items = items;
         this.onSelectCallback = onSelect;
+        this.itemHeight = 30;
     }
     
     onSelect(index) {
@@ -327,5 +328,46 @@ export class MenuWindow extends UIWindow {
         if (this.onCancelCallback) {
             this.onCancelCallback();
         }
+    }
+    
+    render(ctx) {
+        if (!this.visible) return;
+        
+        // Draw background
+        ctx.fillStyle = this.backgroundColor;
+        ctx.fillRect(this.x, this.y, this.width, this.height);
+        
+        // Draw border
+        ctx.strokeStyle = this.borderColor;
+        ctx.lineWidth = this.borderWidth;
+        ctx.strokeRect(this.x, this.y, this.width, this.height);
+        
+        // Draw items
+        ctx.font = '16px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        
+        const startY = this.y + this.padding;
+        
+        this.items.forEach((item, index) => {
+            const y = startY + index * this.itemHeight + this.itemHeight / 2;
+            
+            // Highlight selected item
+            if (index === this.selectedIndex) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.fillRect(this.x + this.padding, startY + index * this.itemHeight, 
+                           this.width - this.padding * 2, this.itemHeight);
+            }
+            
+            // Draw cursor
+            if (index === this.selectedIndex) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('▶', this.x + this.padding, y);
+            }
+            
+            // Draw item text
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(item, this.x + this.padding + 20, y);
+        });
     }
 }

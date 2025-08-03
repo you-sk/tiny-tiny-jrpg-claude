@@ -43,7 +43,6 @@ export class BattleScene extends Scene {
             return;
         }
         
-        console.log('BattleScene update - state:', this.battleSystem.state);
         
         
         // Handle battle flow
@@ -95,20 +94,18 @@ export class BattleScene extends Scene {
     }
     
     checkTurn() {
-        console.log('checkTurn called');
         const actor = this.battleSystem.getCurrentActor();
-        console.log('Current actor:', actor ? actor.name : 'null');
         
         if (!actor || !actor.isAlive()) {
-            console.log('Actor is null or dead, moving to next turn');
             this.battleSystem.nextTurn();
             this.checkTurn();
         } else if (this.battleSystem.isPlayerTurn()) {
-            console.log('Player turn - showing command menu');
             this.battleSystem.state = 'PLAYER_TURN';
-            this.showCommandMenu();
+            // Only show command menu if not already showing
+            if (!this.commandWindow) {
+                this.showCommandMenu();
+            }
         } else {
-            console.log('Enemy turn');
             // If it's enemy turn, change state
             this.battleSystem.state = 'ENEMY_TURN';
         }
