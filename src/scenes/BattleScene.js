@@ -75,10 +75,18 @@ export class BattleScene extends Scene {
                 const currentActor = this.battleSystem.getCurrentActor();
                 if (currentActor && this.battleSystem.enemies.includes(currentActor)) {
                     // Enemy turn - let BattleSystem handle it
-                    this.battleSystem.nextTurn();
+                    this.battleSystem.executeEnemyTurn(currentActor);
+                    // After enemy turn, check next turn
+                    setTimeout(() => {
+                        this.battleSystem.nextTurn();
+                        this.checkTurn();
+                    }, 1000);
+                    // Set state to waiting to prevent multiple executions
+                    this.battleSystem.state = 'WAITING';
                 } else {
                     // Something went wrong, move to next turn
                     this.battleSystem.nextTurn();
+                    this.checkTurn();
                 }
                 break;
                 
@@ -109,11 +117,12 @@ export class BattleScene extends Scene {
         console.log('Current actor:', actor ? actor.name : 'null');
         console.log('Is player turn:', this.battleSystem.isPlayerTurn());
         console.log('Command window exists:', !!this.commandWindow);
+        console.log('Battle state:', this.battleSystem.state);
         
         if (!actor || !actor.isAlive()) {
             console.log('Actor is null or dead, moving to next turn');
             this.battleSystem.nextTurn();
-            this.checkTurn();
+            setTimeout(() => this.checkTurn(), 100); // Add delay to prevent stack overflow
         } else if (this.battleSystem.isPlayerTurn()) {
             console.log('Setting state to PLAYER_TURN');
             this.battleSystem.state = 'PLAYER_TURN';

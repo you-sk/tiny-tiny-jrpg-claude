@@ -199,7 +199,7 @@ export class MessageWindow extends UIWindow {
         this.textSpeed = 30; // milliseconds per character
         this.lastCharTime = 0;
         this.waitingForInput = false;
-        console.log('MessageWindow created at:', x, y, width, height);
+        // Constructor logging removed
     }
     
     showMessage(message) {
@@ -219,8 +219,7 @@ export class MessageWindow extends UIWindow {
         // Reset update flag
         this.updateLogged = false;
         
-        console.log('showMessage called, messages:', this.messages, 'visible:', this.visible);
-        console.log('First message:', this.messages[0], 'length:', this.messages[0] ? this.messages[0].length : 0);
+        // Remove excessive logging
     }
     
     handleInput(engine) {
@@ -250,10 +249,7 @@ export class MessageWindow extends UIWindow {
     }
     
     update(deltaTime) {
-        if (!this.updateLogged) {
-            console.log('MessageWindow update called, visible:', this.visible, 'messages:', this.messages.length);
-            this.updateLogged = true;
-        }
+        // Update logging removed
         
         if (!this.visible || this.currentMessage >= this.messages.length) return;
         
@@ -263,10 +259,7 @@ export class MessageWindow extends UIWindow {
                 this.charIndex++;
                 this.lastCharTime = currentTime;
                 
-                // Log first few updates
-                if (this.charIndex <= 3) {
-                    console.log('charIndex updated to:', this.charIndex);
-                }
+                // charIndex logging removed
             } else {
                 this.waitingForInput = true;
             }

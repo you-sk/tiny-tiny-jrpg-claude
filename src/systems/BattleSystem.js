@@ -266,8 +266,7 @@ export class BattleSystem {
         // Can't escape from boss battles
         if (this.enemies.some(e => e.aiType === 'boss')) {
             this.addLog('逃げられない！');
-            // Still need to progress turn
-            this.nextTurn();
+            // Don't automatically progress turn here - let executeAction handle it
             return;
         }
         
@@ -276,8 +275,7 @@ export class BattleSystem {
             this.addLog('うまく逃げ切れた！');
         } else {
             this.addLog('逃げられなかった！');
-            // Failed escape uses turn
-            this.nextTurn();
+            // Don't automatically progress turn here - let executeAction handle it
         }
     }
     
@@ -378,12 +376,7 @@ export class BattleSystem {
                 break;
         }
         
-        // Auto advance after enemy turn
-        setTimeout(() => {
-            if (!this.checkBattleEnd()) {
-                this.nextTurn();
-            }
-        }, 1000);
+        // Don't auto advance - let BattleScene handle it
     }
     
     onNewRound() {
