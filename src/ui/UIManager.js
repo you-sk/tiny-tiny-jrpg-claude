@@ -45,9 +45,8 @@ export class UIManager {
     }
     
     render() {
-        console.log('UIManager render, windows count:', this.windows.length);
+        // Remove per-frame logging
         this.windows.forEach((window, index) => {
-            console.log(`Rendering window ${index}, visible: ${window.visible}`);
             window.render(this.ctx);
         });
     }
@@ -200,6 +199,7 @@ export class MessageWindow extends UIWindow {
         this.textSpeed = 30; // milliseconds per character
         this.lastCharTime = 0;
         this.waitingForInput = false;
+        console.log('MessageWindow created at:', x, y, width, height);
     }
     
     showMessage(message) {
@@ -259,11 +259,14 @@ export class MessageWindow extends UIWindow {
     }
     
     render(ctx) {
-        console.log('MessageWindow render called, visible:', this.visible, 'messages:', this.messages);
         if (!this.visible || this.currentMessage >= this.messages.length) {
-            console.log('MessageWindow not rendering - visible:', this.visible, 'currentMessage:', this.currentMessage, 'messages.length:', this.messages.length);
             return;
         }
+        
+        // DEBUG: Draw red border to confirm window is rendering
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(this.x - 2, this.y - 2, this.width + 4, this.height + 4);
         
         super.render(ctx);
         
@@ -274,7 +277,10 @@ export class MessageWindow extends UIWindow {
         
         const message = this.messages[this.currentMessage];
         const displayText = message.substring(0, this.charIndex);
-        console.log('Drawing message:', displayText);
+        
+        // DEBUG: Show charIndex
+        ctx.fillStyle = '#00ff00';
+        ctx.fillText(`charIndex: ${this.charIndex}`, this.x + 10, this.y - 10);
         
         // Japanese text wrapping - wrap by character not by word
         const lines = [];

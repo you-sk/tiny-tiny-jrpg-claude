@@ -47,7 +47,11 @@ export class BattleScene extends Scene {
             return;
         }
         
-        console.log('BattleScene update - state:', this.battleSystem.state);
+        // Log state only when it changes
+        if (this.lastLoggedState !== this.battleSystem.state) {
+            console.log('BattleScene state changed:', this.battleSystem.state);
+            this.lastLoggedState = this.battleSystem.state;
+        }
         
         
         
@@ -307,10 +311,18 @@ export class BattleScene extends Scene {
     updateMessages() {
         // Show recent battle messages
         const recentMessages = this.battleSystem.battleLog.slice(-3);
-        console.log('Battle log messages:', recentMessages);
         if (recentMessages.length > 0) {
             this.messageWindow.showMessage(recentMessages);
-            console.log('Message window visible:', this.messageWindow.visible);
+            
+            // One-time debug log
+            if (!this.messageDebugLogged) {
+                console.log('Battle log messages:', recentMessages);
+                console.log('Message window visible:', this.messageWindow.visible);
+                console.log('Message window charIndex:', this.messageWindow.charIndex);
+                console.log('Message window currentMessage:', this.messageWindow.currentMessage);
+                console.log('Message window position:', this.messageWindow.x, this.messageWindow.y, this.messageWindow.width, this.messageWindow.height);
+                this.messageDebugLogged = true;
+            }
         }
     }
     
