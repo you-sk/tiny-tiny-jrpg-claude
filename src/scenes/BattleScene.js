@@ -326,9 +326,17 @@ export class BattleScene extends Scene {
         console.log('Player executing action:', action.type);
         this.battleSystem.executeAction(actor, action, action.target);
         
-        // After executing, check the turn
+        // Check if battle ended
+        if (this.battleSystem.state === 'VICTORY' || 
+            this.battleSystem.state === 'DEFEAT' || 
+            this.battleSystem.state === 'ESCAPE') {
+            return;
+        }
+        
+        // After executing, advance turn and check next
         setTimeout(() => {
-            console.log('After player action, checking turn');
+            console.log('After player action, advancing turn');
+            this.battleSystem.nextTurn();
             this.checkTurn();
         }, 1500);
     }

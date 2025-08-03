@@ -132,8 +132,7 @@ export class BattleSystem {
             return;
         }
         
-        // Next turn
-        this.nextTurn();
+        // Don't automatically call nextTurn - let BattleScene handle it
     }
     
     executeAttack(attacker, target) {
