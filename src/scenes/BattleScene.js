@@ -137,6 +137,12 @@ export class BattleScene extends Scene {
     
     showCommandMenu() {
         console.log('showCommandMenu called');
+        
+        // Clear any existing command window
+        if (this.commandWindow) {
+            this.uiManager.removeWindow(this.commandWindow);
+        }
+        
         const commands = ['こうげき', 'まほう', 'アイテム', 'ぼうぎょ', 'にげる'];
         
         this.commandWindow = new MenuWindow(420, 50, 180, 150, commands, (index) => {

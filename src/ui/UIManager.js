@@ -215,6 +215,7 @@ export class MessageWindow extends UIWindow {
         this.visible = true;
         // Speed up text display for battle messages
         this.textSpeed = 10;
+        console.log('showMessage called, messages:', this.messages, 'visible:', this.visible);
     }
     
     handleInput(engine) {
@@ -244,6 +245,11 @@ export class MessageWindow extends UIWindow {
     }
     
     update(deltaTime) {
+        if (!this.updateLogged) {
+            console.log('MessageWindow update called, visible:', this.visible, 'messages:', this.messages.length);
+            this.updateLogged = true;
+        }
+        
         if (!this.visible || this.currentMessage >= this.messages.length) return;
         
         const currentTime = Date.now();
@@ -251,7 +257,11 @@ export class MessageWindow extends UIWindow {
             if (this.charIndex < this.messages[this.currentMessage].length) {
                 this.charIndex++;
                 this.lastCharTime = currentTime;
-                // Remove per-frame logging
+                
+                // Log first few updates
+                if (this.charIndex <= 3) {
+                    console.log('charIndex updated to:', this.charIndex);
+                }
             } else {
                 this.waitingForInput = true;
             }
