@@ -1,5 +1,3 @@
-import { Enemy } from '../entities/Enemy.js';
-
 export class EnemyDatabase {
     constructor() {
         this.enemies = new Map();
@@ -290,6 +288,7 @@ export class EnemyDatabase {
     createEnemyInstance(id) {
         const data = this.getEnemy(id);
         if (!data) return null;
-        return new Enemy(data);
+        // Enemy instance will be created in the game logic
+        return data;
     }
 }

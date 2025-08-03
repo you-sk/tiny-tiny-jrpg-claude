@@ -175,11 +175,17 @@ class Game {
     startBattle(enemyGroup) {
         const enemies = enemyGroup.map(enemyId => {
             const enemyData = this.enemyDatabase.getEnemy(enemyId);
+            if (!enemyData) {
+                console.error(`Enemy not found: ${enemyId}`);
+                return null;
+            }
             return new Enemy(enemyData);
-        });
+        }).filter(enemy => enemy !== null);
         
-        this.engine.scenes.get('battle').startBattle(this.party, enemies);
-        this.engine.changeScene('battle');
+        if (enemies.length > 0) {
+            this.engine.scenes.get('battle').startBattle(this.party, enemies);
+            this.engine.changeScene('battle');
+        }
     }
     
     gameOver() {

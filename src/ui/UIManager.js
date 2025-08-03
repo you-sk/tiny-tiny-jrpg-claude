@@ -30,9 +30,9 @@ export class UIManager {
         }
     }
     
-    handleInput(input) {
+    handleInput(engine) {
         if (this.activeWindow) {
-            this.activeWindow.handleInput(input);
+            this.activeWindow.handleInput(engine);
         }
     }
     
@@ -79,16 +79,16 @@ export class UIWindow {
         this.itemsPerPage = 10;
     }
     
-    handleInput(input) {
+    handleInput(engine) {
         if (!this.visible) return;
         
-        if (input.isKeyPressed('ArrowUp')) {
+        if (engine.isKeyPressed('ArrowUp')) {
             this.moveSelection(-1);
-        } else if (input.isKeyPressed('ArrowDown')) {
+        } else if (engine.isKeyPressed('ArrowDown')) {
             this.moveSelection(1);
-        } else if (input.isKeyPressed('Enter') || input.isKeyPressed(' ')) {
+        } else if (engine.isKeyPressed('Enter') || engine.isKeyPressed(' ')) {
             this.onSelect(this.selectedIndex);
-        } else if (input.isKeyPressed('Escape')) {
+        } else if (engine.isKeyPressed('Escape')) {
             this.onCancel();
         }
     }
@@ -213,10 +213,10 @@ export class MessageWindow extends UIWindow {
         this.visible = true;
     }
     
-    handleInput(input) {
+    handleInput(engine) {
         if (!this.visible) return;
         
-        if (input.isKeyPressed(' ') || input.isKeyPressed('Enter')) {
+        if (engine.isKeyPressed(' ') || engine.isKeyPressed('Enter')) {
             if (this.waitingForInput) {
                 this.nextMessage();
             } else {

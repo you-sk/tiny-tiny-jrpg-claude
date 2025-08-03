@@ -108,12 +108,17 @@ export class FieldScene extends Scene {
     
     update(deltaTime) {
         if (this.menuOpen) {
-            this.uiManager.handleInput(this.engine.input);
+            this.uiManager.handleInput(this.engine);
             this.uiManager.update(deltaTime);
             return;
         }
         
         const player = this.game.party[0];
+        if (!player) {
+            console.error('No player character found');
+            return;
+        }
+        
         const moveSpeed = 0.2;
         let moved = false;
         let dx = 0, dy = 0;
@@ -263,8 +268,13 @@ export class FieldScene extends Scene {
     
     closeMenu() {
         this.menuOpen = false;
-        this.uiManager.clear();
-        this.uiManager.addWindow(this.messageWindow);
+        // Remove all windows except message window
+        const windows = [...this.uiManager.windows];
+        windows.forEach(window => {
+            if (window !== this.messageWindow) {
+                this.uiManager.removeWindow(window);
+            }
+        });
     }
     
     openShop() {
@@ -350,6 +360,9 @@ export class FieldScene extends Scene {
         // Render UI
         this.uiManager.render();
         
+        // Update status text
+        this.updateStatusText();
+        
         // Render debug info
         if (this.engine.input.keys.has('d')) {
             this.renderDebug(ctx);
@@ -413,5 +426,15 @@ export class FieldScene extends Scene {
         ctx.fillText(`Facing: ${player.facing}`, 10, 50);
         ctx.fillText(`Camera: ${Math.floor(this.camera.x)}, ${Math.floor(this.camera.y)}`, 10, 65);
         ctx.fillText(`FPS: ${Math.floor(1000 / this.engine.deltaTime)}`, 10, 80);
+    }
+    
+    updateStatusText() {
+        const player = this.game.party[0];
+        if (!player) return;
+        
+        const statusElement = document.getElementById('statusText');
+        if (statusElement) {
+            statusElement.textContent = `HP: ${player.currentHp}/${player.getMaxHp()} | MP: ${player.currentMp}/${player.getMaxMp()} | LV: ${player.level} | EXP: ${player.exp} | GOLD: ${this.game.inventory.gold}`;
+        }
     }
 }

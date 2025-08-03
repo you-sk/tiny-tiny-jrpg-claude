@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勇者の冒険 - Debug Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="640" height="480"></canvas>
+        <div id="controls">
+            <p>デバッグ用テストページ</p>
+        </div>
+        <div class="status">
+            <span id="statusText">Debug Mode</span>
+        </div>
+    </div>
+    
+    <script type="module">
+        console.log('Starting debug test...');
+        
+        try {
+            // Test imports one by one
+            console.log('Loading GameEngine...');
+            const { GameEngine } = await import('./src/core/GameEngine.js');
+            console.log('✓ GameEngine loaded');
+            
+            console.log('Loading Scene...');
+            const { Scene } = await import('./src/core/Scene.js');
+            console.log('✓ Scene loaded');
+            
+            console.log('Loading Character...');
+            const { Character } = await import('./src/entities/Character.js');
+            console.log('✓ Character loaded');
+            
+            console.log('Loading Inventory...');
+            const { Inventory } = await import('./src/systems/Inventory.js');
+            console.log('✓ Inventory loaded');
+            
+            console.log('Loading ItemDatabase...');
+            const { ItemDatabase } = await import('./src/data/ItemDatabase.js');
+            console.log('✓ ItemDatabase loaded');
+            
+            console.log('Loading main game...');
+            await import('./src/main.js');
+            console.log('✓ All modules loaded successfully');
+            
+        } catch (error) {
+            console.error('Error loading modules:', error);
+            console.error('Stack:', error.stack);
+            document.getElementById('statusText').textContent = 'Error: ' + error.message;
+        }
+    </script>
+</body>
+</html>
