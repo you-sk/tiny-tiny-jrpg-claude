@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勇者の冒険 - Dragon Quest Clone</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="640" height="480"></canvas>
+        <div id="controls">
+            <p>移動: 矢印キー | 決定/話す/調べる: スペース | 戦闘: A(攻撃) H(回復) R(逃げる) | ゲームオーバー時: R(やり直し)</p>
+        </div>
+        <div class="status">
+            <span id="statusText">HP: 30/30 | MP: 10/10 | LV: 1 | EXP: 0 | GOLD: 50</span>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
